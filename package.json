@@ -1,0 +1,22 @@
+{
+  "name": "sovereignty-bank",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Sovereignty Bank — signup, KYC gateway, Stripe virtual accounts, history",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "stripe:listen": "stripe listen --forward-to localhost:4242/api/stripe/webhook"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "pg": "^8.16.3",
+    "stripe": "^17.7.0"
+  }
+}

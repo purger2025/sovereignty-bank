@@ -1,0 +1,34 @@
+# Sovereignty Bank — static client on Netlify
+# Backend (Express + Stripe) must run separately; set API URL in config.js or env.
+
+[build]
+  publish = "."
+  # No build step — static HTML/JS. Optional: inject API URL.
+  command = "node scripts/netlify-config.js || true"
+
+# Serve SPA-style entry points
+[[redirects]]
+  from = "/"
+  to = "/bank-us.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin"
+  to = "/admin.html"
+  status = 200
+
+[[redirects]]
+  from = "/app"
+  to = "/bank-us.html"
+  status = 200
+
+# Do not publish secrets / local data
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Netlify environment (Site settings → Environment variables):
+#   SOVEREIGNTY_API = https://your-backend-host.example.com

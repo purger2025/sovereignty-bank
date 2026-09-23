@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Sovereignty Bank · Mobile Banking</title>
+  <meta name="theme-color" content="#006747">
+  <script src="/config.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Source Sans 3"', 'system-ui', 'sans-serif'] },
+          colors: {
+            cb: {
+              green: '#006747',
+              greenDark: '#004d35',
+              greenLight: '#e6f2ed',
+              greenMid: '#00855c',
+              red: '#c8102e',
+              gray: '#f4f5f7',
+              ink: '#1a1a1a',
+              mute: '#5c6670',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Source Sans 3', system-ui, sans-serif; background: #f4f5f7; }
+    .screen { display: none; min-height: 100dvh; }
+    .screen.active { display: flex; flex-direction: column; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fade .22s ease; }
+    @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .bottom-nav { padding-bottom: env(safe-area-inset-bottom, 0); }
+    .nav-btn.active { color: #006747; }
+    .nav-btn.active i { color: #006747; }
+    .card-shadow { box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06); }
+    input:focus, select:focus { outline: none; border-color: #006747; box-shadow: 0 0 0 3px rgba(0, 103, 71, 0.12); }
+    .otp-input { letter-spacing: 0.4em; font-size: 1.35rem; text-align: center; font-weight: 600; }
+    .locked-field { background: #eef0f2 !important; color: #5c6670; }
+    .mono { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  </style>
+</head>
+<body class="text-cb-ink antialiased">
+
+  <!-- LOGIN -->
+  <div id="screen-login" class="screen active bg-white">
+    <div class="bg-cb-green text-white px-6 pt-14 pb-10">
+      <div class="flex items-center gap-3 mb-8">
+        <div class="w-11 h-11 rounded-full bg-white/15 flex items-center justify-center border border-white/25">
+          <i class="fa-solid fa-building-columns text-lg"></i>
+        </div>
+        <div>
+          <div class="font-bold text-lg leading-tight" id="loginBrand">Sovereignty Bank</div>
+          <div class="text-white/75 text-xs">Mobile Banking</div>
+        </div>
+      </div>
+      <h1 class="text-2xl font-bold tracking-tight">Sign in</h1>
+      <p class="text-white/80 text-sm mt-1" id="loginLocation">512 Oak Street 214, Scranton, PA 18508</p>
+    </div>
+    <form id="loginForm" class="flex-1 px-6 py-8 space-y-4 max-w-md mx-auto w-full">
+      <div>
+        <label class="block text-xs font-semibold text-cb-mute uppercase tracking-wide mb-1.5" for="loginUser">Username</label>
+        <input id="loginUser" type="text" autocomplete="username" required
+          class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3.5 text-sm" placeholder="Username">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-cb-mute uppercase tracking-wide mb-1.5" for="loginPass">Password</label>
+        <div class="relative">
+          <input id="loginPass" type="password" autocomplete="current-password" required
+            class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3.5 pr-12 text-sm" placeholder="Password">
+          <button type="button" id="togglePass" class="absolute right-3 top-1/2 -translate-y-1/2 text-cb-mute px-2" aria-label="Show password">
+            <i class="fa-regular fa-eye"></i>
+          </button>
+        </div>
+      </div>
+      <p id="loginError" class="text-sm text-cb-red min-h-[1.25rem]"></p>
+      <button type="submit" id="loginBtn" class="w-full py-3.5 rounded-full bg-cb-green hover:bg-cb-greenDark text-white font-semibold transition-colors disabled:opacity-60">
+        Sign in
+      </button>
+      <button type="button" id="goSignup" class="w-full py-3 rounded-full border border-cb-green text-cb-green font-semibold hover:bg-cb-greenLight transition-colors">
+        Open a new account
+      </button>
+      <p class="text-xs text-cb-mute text-center pt-1">New devices require a one-time passcode for verification.</p>
+    </form>
+  </div>
+
+  <!-- SIGNUP -->
+  <div id="screen-signup" class="screen bg-white">
+    <div class="bg-cb-green text-white px-6 pt-14 pb-8">
+      <button type="button" id="signupBack" class="text-white/90 text-sm mb-6 flex items-center gap-2">
+        <i class="fa-solid fa-arrow-left"></i> Back to sign in
+      </button>
+      <h1 class="text-2xl font-bold">Open an account</h1>
+      <p class="text-white/80 text-sm mt-2">Sovereignty Bank membership · Email required · Phone optional · KYC before deposit rails</p>
+    </div>
+    <form id="signupForm" class="flex-1 px-6 py-6 space-y-3 max-w-md mx-auto w-full pb-12">
+      <div>
+        <label class="block text-xs font-semibold text-cb-mute uppercase tracking-wide mb-1.5" for="suFullName">Full name</label>
+        <input id="suFullName" type="text" autocomplete="name" class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm" placeholder="Legal name (can refine at KYC)">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-cb-mute uppercase tracking-wide mb-1.5" for="suUser">Username <span class="text-cb-red">*</span></label>
+        <input id="suUser" type="text" required autocomplete="username" class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm" placeholder="Choose a username">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-cb-mute uppercase tracking-wide mb-1.5" for="suEmail">Email <span class="text-cb-red">*</span></label>
+        <input id="suEmail" type="email" required autocomplete="email" class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm" placeholder="you@email.com">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-cb-mute uppercase tracking-wide mb-1.5" for="suPhone">Phone <span class="text-cb-mute font-normal normal-case">(optional)</span></label>
+        <input id="suPhone" type="tel" autocomplete="tel" class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm" placeholder="+1 …">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-cb-mute uppercase tracking-wide mb-1.5" for="suPass">Password <span class="text-cb-red">*</span></label>
+        <input id="suPass" type="password" required minlength="8" autocomplete="new-password" class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm" placeholder="Min 8 characters">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-cb-mute uppercase tracking-wide mb-1.5" for="suPass2">Confirm password <span class="text-cb-red">*</span></label>
+        <input id="suPass2" type="password" required minlength="8" autocomplete="new-password" class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm" placeholder="Repeat password">
+      </div>
+      <label class="flex items-start gap-2 text-xs text-cb-mute pt-1">
+        <input id="suAgree" type="checkbox" required class="mt-0.5 rounded border-gray-300 text-cb-green">
+        <span>I agree to Sovereignty Bank account terms. Virtual deposit details are issued only after KYC verification gateway approval.</span>
+      </label>
+      <p id="signupError" class="text-sm text-cb-red min-h-[1.25rem]"></p>
+      <button type="submit" id="signupBtn" class="w-full py-3.5 rounded-full bg-cb-green hover:bg-cb-greenDark text-white font-semibold disabled:opacity-60">
+        Create account
+      </button>
+    </form>
+  </div>
+
+  <!-- OTP -->
+  <div id="screen-otp" class="screen bg-white">
+    <div class="bg-cb-green text-white px-6 pt-14 pb-8">
+      <button type="button" id="otpBack" class="text-white/90 text-sm mb-6 flex items-center gap-2">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </button>
+      <h1 class="text-2xl font-bold">Verify this device</h1>
+      <p class="text-white/80 text-sm mt-2">Enter the 6-digit code sent for approval.</p>
+    </div>
+    <form id="otpForm" class="flex-1 px-6 py-8 space-y-5 max-w-md mx-auto w-full">
+      <p class="text-sm text-cb-mute" id="otpHint">Code sent to your registered contact.</p>
+      <div>
+        <label class="block text-xs font-semibold text-cb-mute uppercase tracking-wide mb-1.5" for="otpCode">One-time passcode</label>
+        <input id="otpCode" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required
+          class="otp-input w-full rounded-xl border border-gray-300 bg-white px-4 py-4" placeholder="••••••" autocomplete="one-time-code">
+      </div>
+      <p id="otpError" class="text-sm text-cb-red min-h-[1.25rem]"></p>
+      <p id="otpTest" class="text-xs text-cb-green hidden font-mono"></p>
+      <button type="submit" id="otpBtn" class="w-full py-3.5 rounded-full bg-cb-green hover:bg-cb-greenDark text-white font-semibold disabled:opacity-60">
+        Approve &amp; continue
+      </button>
+    </form>
+  </div>
+
+  <!-- APP -->
+  <div id="screen-app" class="screen bg-cb-gray">
+    <header class="bg-cb-green text-white sticky top-0 z-40">
+      <div class="px-4 pt-3 pb-3 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="text-[11px] text-white/70 uppercase tracking-wide">Sovereignty Bank</div>
+          <div class="font-semibold truncate" id="headerGreeting">Good day</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="privacyBtn" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center" aria-label="Hide balances">
+            <i class="fa-regular fa-eye" id="privacyIcon"></i>
+          </button>
+          <button type="button" data-tab="profile" class="w-10 h-10 rounded-full bg-white text-cb-green font-bold text-sm" id="headerAvatar">AH</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 overflow-y-auto pb-28">
+      <!-- HOME -->
+      <section id="tab-home" class="tab-panel active px-4 pt-4 space-y-4">
+        <div id="statusBanner" class="hidden rounded-2xl px-4 py-3 text-sm card-shadow"></div>
+
+        <div class="bg-cb-green rounded-2xl p-5 text-white card-shadow">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-white/75 text-sm">Total available</p>
+              <p class="text-3xl font-bold mt-1 tabular-nums" id="totalBal">$0.00</p>
+            </div>
+            <span class="text-[10px] uppercase tracking-wider bg-white/15 px-2 py-1 rounded-full">USD</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3 mt-5 pt-4 border-t border-white/15">
+            <div>
+              <p class="text-white/65 text-xs">Checking</p>
+              <p class="font-semibold tabular-nums" id="checkBal">$0.00</p>
+            </div>
+            <div>
+              <p class="text-white/65 text-xs">Savings</p>
+              <p class="font-semibold tabular-nums" id="saveBal">$0.00</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2">
+          <button type="button" data-tab="transfer" class="bg-white rounded-2xl p-3 card-shadow text-center">
+            <div class="w-10 h-10 mx-auto rounded-full bg-cb-greenLight text-cb-green flex items-center justify-center mb-1.5"><i class="fa-solid fa-right-left"></i></div>
+            <span class="text-[11px] font-semibold text-cb-mute">Transfer</span>
+          </button>
+          <button type="button" data-tab="pay" class="bg-white rounded-2xl p-3 card-shadow text-center">
+            <div class="w-10 h-10 mx-auto rounded-full bg-cb-greenLight text-cb-green flex items-center justify-center mb-1.5"><i class="fa-solid fa-credit-card"></i></div>
+            <span class="text-[11px] font-semibold text-cb-mute">Deposit</span>
+          </button>
+          <button type="button" data-tab="activity" class="bg-white rounded-2xl p-3 card-shadow text-center">
+            <div class="w-10 h-10 mx-auto rounded-full bg-cb-greenLight text-cb-green flex items-center justify-center mb-1.5"><i class="fa-solid fa-list"></i></div>
+            <span class="text-[11px] font-semibold text-cb-mute">Activity</span>
+          </button>
+          <button type="button" data-tab="profile" class="bg-white rounded-2xl p-3 card-shadow text-center">
+            <div class="w-10 h-10 mx-auto rounded-full bg-cb-greenLight text-cb-green flex items-center justify-center mb-1.5"><i class="fa-solid fa-user"></i></div>
+            <span class="text-[11px] font-semibold text-cb-mute">Profile</span>
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl card-shadow overflow-hidden">
+          <div class="px-4 py-3 flex justify-between items-center border-b border-gray-100">
+            <h2 class="font-bold text-sm">Recent activity</h2>
+            <button type="button" data-tab="activity" class="text-cb-green text-xs font-semibold">See all</button>
+          </div>
+          <div id="homeLedger" class="divide-y divide-gray-50"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl card-shadow p-4 text-sm">
+          <p class="text-xs font-semibold text-cb-mute uppercase tracking-wide mb-1">Bank location</p>
+          <p class="font-semibold" id="bankNameLine">Sovereignty Bank</p>
+          <p class="text-cb-mute mt-0.5" id="bankAddrLine">512 Oak Street 214, Scranton, PA 18508</p>
+          <p class="text-cb-mute" id="bankPhoneLine"></p>
+        </div>
+      </section>
+
+      <!-- ACCOUNTS -->
+      <section id="tab-accounts" class="tab-panel px-4 pt-4 space-y-3">
+        <h2 class="font-bold text-lg">Accounts</h2>
+        <article class="bg-white rounded-2xl card-shadow p-4">
+          <div class="flex justify-between">
+            <div>
+              <p class="text-xs text-cb-mute font-semibold uppercase">Everyday checking</p>
+              <p class="text-2xl font-bold tabular-nums mt-1" id="acctCheck">$0.00</p>
+            </div>
+            <span class="text-[10px] h-fit px-2 py-1 rounded-full bg-cb-greenLight text-cb-green font-semibold">Active</span>
+          </div>
+        </article>
+        <article class="bg-white rounded-2xl card-shadow p-4">
+          <div class="flex justify-between">
+            <div>
+              <p class="text-xs text-cb-mute font-semibold uppercase">Savings</p>
+              <p class="text-2xl font-bold tabular-nums mt-1" id="acctSave">$0.00</p>
+            </div>
+            <span class="text-[10px] h-fit px-2 py-1 rounded-full bg-cb-greenLight text-cb-green font-semibold">Active</span>
+          </div>
+        </article>
+
+        <!-- Virtual account (Stripe, post-KYC) -->
+        <article class="bg-white rounded-2xl card-shadow p-4 space-y-3" id="vaCard">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-xs text-cb-mute font-semibold uppercase">Virtual deposit account</p>
+              <p class="text-sm text-cb-mute mt-0.5">Stripe-issued rails for external ACH / wire</p>
+            </div>
+            <span id="vaStatusBadge" class="text-[10px] h-fit px-2 py-1 rounded-full bg-amber-50 text-amber-800 font-semibold">Pending KYC</span>
+          </div>
+          <div id="vaDetails" class="hidden space-y-2 text-sm">
+            <div class="flex justify-between gap-2 border-b border-gray-50 pb-2">
+              <span class="text-cb-mute">Beneficiary</span>
+              <span class="font-medium text-right" id="vaBeneficiary">—</span>
+            </div>
+            <div class="flex justify-between gap-2 border-b border-gray-50 pb-2">
+              <span class="text-cb-mute">Bank</span>
+              <span class="font-medium text-right" id="vaBankName">—</span>
+            </div>
+            <div class="flex justify-between gap-2 border-b border-gray-50 pb-2 items-center">
+              <span class="text-cb-mute">Routing</span>
+              <span class="mono font-medium flex items-center gap-2">
+                <span id="vaRouting">—</span>
+                <button type="button" class="copy-va text-cb-green text-xs" data-copy-target="vaRouting" aria-label="Copy routing"><i class="fa-regular fa-copy"></i></button>
+              </span>
+            </div>
+            <div class="flex justify-between gap-2 border-b border-gray-50 pb-2 items-center">
+              <span class="text-cb-mute">Account</span>
+              <span class="mono font-medium flex items-center gap-2">
+                <span id="vaAccount">—</span>
+                <button type="button" class="copy-va text-cb-green text-xs" data-copy-target="vaAccount" aria-label="Copy account"><i class="fa-regular fa-copy"></i></button>
+              </span>
+            </div>
+            <div class="flex justify-between gap-2">
+              <span class="text-cb-mute">Location</span>
+              <span class="text-right text-xs text-cb-mute max-w-[60%]" id="vaAddress">—</span>
+            </div>
+          </div>
+          <p id="vaHint" class="text-xs text-cb-mute">Complete identity verification to generate Stripe virtual account numbers.</p>
+          <button type="button" id="issueVaBtn" class="hidden w-full py-2.5 rounded-full bg-cb-green text-white text-sm font-semibold hover:bg-cb-greenDark">
+            Issue virtual account (Stripe)
+          </button>
+        </article>
+      </section>
+
+      <!-- TRANSFER -->
+      <section id="tab-transfer" class="tab-panel px-4 pt-4">
+        <div class="bg-white rounded-2xl card-shadow p-5 space-y-4 max-w-lg">
+          <h2 class="font-bold text-lg">Transfer</h2>
+          <p class="text-sm text-cb-mute">Internal moves or external transfer (API wraps Stripe destination rails).</p>
+          <div class="flex gap-2 p-1 bg-gray-100 rounded-xl">
+            <button type="button" id="xferModeInternal" class="xfer-mode flex-1 py-2 rounded-lg text-sm font-semibold bg-white shadow-sm">Internal</button>
+            <button type="button" id="xferModeExternal" class="xfer-mode flex-1 py-2 rounded-lg text-sm font-semibold text-cb-mute">External</button>
+            <button type="button" id="xferMode401k" class="xfer-mode flex-1 py-2 rounded-lg text-sm font-semibold text-cb-mute">401(k)</button>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-cb-mute uppercase mb-1.5" for="fromAcct">From</label>
+            <select id="fromAcct" class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm bg-white">
+              <option value="checking">Checking</option>
+              <option value="savings">Savings</option>
+            </select>
+          </div>
+          <div id="xferInternalTo">
+            <label class="block text-xs font-semibold text-cb-mute uppercase mb-1.5" for="toAcct">To</label>
+            <select id="toAcct" class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm bg-white">
+              <option value="savings">Savings</option>
+              <option value="checking">Checking</option>
+            </select>
+          </div>
+          <div id="xferExternalFields" class="hidden space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-cb-mute uppercase mb-1.5" for="xferDestLabel">Destination label</label>
+              <input id="xferDestLabel" type="text" placeholder="e.g. Fidelity 401(k)" class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-semibold text-cb-mute uppercase mb-1.5" for="xferRouting">Routing (optional)</label>
+                <input id="xferRouting" type="text" inputmode="numeric" placeholder="Auto via Stripe wrap" class="w-full rounded-xl border border-gray-300 px-3 py-3 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-cb-mute uppercase mb-1.5" for="xferAccount">Account (optional)</label>
+                <input id="xferAccount" type="text" inputmode="numeric" placeholder="Auto via Stripe wrap" class="w-full rounded-xl border border-gray-300 px-3 py-3 text-sm">
+              </div>
+            </div>
+            <p class="text-xs text-cb-mute">Leave routing/account blank to <strong>generate destination</strong> by wrapping Stripe bank-transfer APIs. If Bank Transfers are not enabled, supply ABA or destination stays pending.</p>
+            <button type="button" id="genDestBtn" class="w-full py-2.5 rounded-full border border-gray-300 text-sm font-semibold">
+              Generate destination only
+            </button>
+            <div id="xferDestPreview" class="hidden rounded-xl bg-gray-50 border border-gray-200 p-3 text-xs space-y-1"></div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-cb-mute uppercase mb-1.5" for="xferAmt">Amount</label>
+            <div class="relative">
+              <span class="absolute left-4 top-1/2 -translate-y-1/2 text-cb-mute">$</span>
+              <input id="xferAmt" type="number" min="0.01" step="0.01" placeholder="0.00" class="w-full rounded-xl border border-gray-300 pl-8 pr-4 py-3 text-sm">
+            </div>
+          </div>
+          <p id="xferError" class="text-sm text-cb-red min-h-[1.25rem]"></p>
+          <button type="button" id="xferBtn" class="w-full py-3.5 rounded-full bg-cb-green text-white font-semibold hover:bg-cb-greenDark disabled:opacity-60">
+            Submit transfer
+          </button>
+        </div>
+      </section>
+
+      <!-- PAY / DEPOSIT -->
+      <section id="tab-pay" class="tab-panel px-4 pt-4 space-y-4">
+        <div class="bg-white rounded-2xl card-shadow p-5 space-y-4 max-w-lg">
+          <div class="flex items-center gap-2">
+            <div class="w-9 h-9 rounded-full bg-[#635BFF]/10 text-[#635BFF] flex items-center justify-center">
+              <i class="fa-brands fa-stripe-s"></i>
+            </div>
+            <div>
+              <h2 class="font-bold text-lg leading-tight">Add money</h2>
+              <p class="text-xs text-cb-mute">Card checkout or external bank transfer</p>
+            </div>
+          </div>
+
+          <div class="flex gap-2 p-1 rounded-xl bg-cb-gray">
+            <button type="button" id="depModeCard" class="dep-mode flex-1 py-2 rounded-lg text-sm font-semibold bg-white card-shadow text-cb-green">Card</button>
+            <button type="button" id="depModeBank" class="dep-mode flex-1 py-2 rounded-lg text-sm font-semibold text-cb-mute">Bank transfer</button>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-cb-mute uppercase mb-1.5" for="depositAmt">Amount (USD)</label>
+            <div class="relative">
+              <span class="absolute left-4 top-1/2 -translate-y-1/2 text-cb-mute">$</span>
+              <input id="depositAmt" type="number" min="0.50" step="0.01" placeholder="50.00" class="w-full rounded-xl border border-gray-300 pl-8 pr-4 py-3 text-sm">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-cb-mute uppercase mb-1.5" for="depositNote">Memo</label>
+            <input id="depositNote" type="text" maxlength="80" placeholder="Account deposit" class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm">
+          </div>
+          <p id="payError" class="text-sm text-cb-red min-h-[1.25rem]"></p>
+          <button type="button" id="depositBtn" class="w-full py-3.5 rounded-full bg-[#635BFF] hover:bg-[#5348e0] text-white font-semibold disabled:opacity-60 flex items-center justify-center gap-2">
+            <i class="fa-brands fa-stripe-s"></i> <span id="depositBtnLabel">Continue to Stripe</span>
+          </button>
+          <p id="stripeStatus" class="text-xs text-cb-mute text-center"></p>
+        </div>
+
+        <div id="bankInstrCard" class="hidden bg-white rounded-2xl card-shadow p-5 space-y-3 max-w-lg">
+          <h3 class="font-bold text-sm">Send this bank transfer</h3>
+          <p class="text-xs text-cb-mute">Use exact details from Stripe. ACH typically 1–3 business days.</p>
+          <div class="text-sm space-y-2" id="bankInstrBody"></div>
+          <button type="button" id="refreshBankPi" class="w-full py-2.5 rounded-full border border-gray-300 text-sm font-semibold">Check transfer status</button>
+        </div>
+      </section>
+
+      <!-- ACTIVITY -->
+      <section id="tab-activity" class="tab-panel px-4 pt-4 space-y-3">
+        <h2 class="font-bold text-lg">Activity</h2>
+        <p class="text-sm text-cb-mute">Full transaction history for this account.</p>
+        <div class="bg-white rounded-2xl card-shadow overflow-hidden" id="fullLedger"></div>
+      </section>
+
+      <!-- PROFILE / KYC -->
+      <section id="tab-profile" class="tab-panel px-4 pt-4 space-y-4 pb-4">
+        <h2 class="font-bold text-lg">Profile &amp; security</h2>
+
+        <div class="bg-white rounded-2xl card-shadow p-5 space-y-4">
+          <div class="flex items-center gap-3 pb-3 border-b border-gray-100">
+            <div class="w-14 h-14 rounded-full bg-cb-greenLight text-cb-green font-bold text-lg flex items-center justify-center" id="profileAvatar">AH</div>
+            <div class="min-w-0">
+              <p class="font-bold truncate" id="profileName">Account Holder</p>
+              <p class="text-sm text-cb-mute truncate" id="profileContact"></p>
+              <p id="kycBadge" class="text-xs font-semibold mt-1 text-amber-700">Identity not verified</p>
+              <p id="acctStatusLine" class="text-[11px] text-cb-mute mt-0.5"></p>
+            </div>
+          </div>
+
+          <form id="profileForm" class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-cb-mute uppercase mb-1" for="setName">Legal name</label>
+              <input id="setName" type="text" class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm">
+              <p id="nameLockNote" class="text-[11px] text-cb-mute mt-1 hidden">Name locked after identity verification.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-cb-mute uppercase mb-1" for="setEmail">Email</label>
+              <input id="setEmail" type="email" required class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-cb-mute uppercase mb-1" for="setPhone">Phone <span class="font-normal normal-case text-cb-mute">(optional)</span></label>
+              <input id="setPhone" type="tel" class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm">
+            </div>
+            <button type="submit" class="w-full py-3 rounded-full bg-cb-green text-white font-semibold hover:bg-cb-greenDark">Save contact info</button>
+          </form>
+        </div>
+
+        <!-- KYC + gateway -->
+        <div class="bg-white rounded-2xl card-shadow p-5 space-y-4" id="kycCard">
+          <h3 class="font-bold">Verify identity (US KYC)</h3>
+          <p class="text-sm text-cb-mute">Submit a US government ID package. The verification gateway must approve before your account is active and Stripe virtual deposit details are issued.</p>
+          <form id="kycForm" class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-cb-mute uppercase mb-1" for="kycLegalName">Legal full name</label>
+              <input id="kycLegalName" type="text" required class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm" placeholder="As shown on ID">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-cb-mute uppercase mb-1" for="kycDob">Date of birth</label>
+                <input id="kycDob" type="date" required class="w-full rounded-xl border border-gray-300 px-3 py-3 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-cb-mute uppercase mb-1" for="kycSsn">SSN last 4</label>
+                <input id="kycSsn" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required class="w-full rounded-xl border border-gray-300 px-3 py-3 text-sm" placeholder="••••">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-cb-mute uppercase mb-1" for="kycIdType">ID type</label>
+              <select id="kycIdType" required class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm bg-white">
+                <option value="drivers_license">Driver’s license</option>
+                <option value="state_id">State ID card</option>
+                <option value="us_passport">U.S. passport</option>
+                <option value="military_id">Military ID</option>
+                <option value="permanent_resident_card">Permanent resident card</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-cb-mute uppercase mb-1" for="kycIdNumber">ID number</label>
+                <input id="kycIdNumber" type="text" required class="w-full rounded-xl border border-gray-300 px-3 py-3 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-cb-mute uppercase mb-1" for="kycIdState">State</label>
+                <input id="kycIdState" type="text" maxlength="2" placeholder="PA" class="w-full rounded-xl border border-gray-300 px-3 py-3 text-sm uppercase">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-cb-mute uppercase mb-1" for="kycIdExp">ID expiration</label>
+              <input id="kycIdExp" type="date" class="w-full rounded-xl border border-gray-300 px-3 py-3 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-cb-mute uppercase mb-1" for="kycIdFile">Government ID photo/scan <span class="text-cb-red">*</span></label>
+              <input id="kycIdFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required class="w-full rounded-xl border border-gray-300 px-3 py-3 text-sm bg-white">
+              <p class="text-[11px] text-cb-mute mt-1">JPEG, PNG, WEBP, or PDF · max 8MB. Required before admin approval and virtual account.</p>
+              <p id="kycIdFileName" class="text-xs text-cb-green mt-1 hidden"></p>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-cb-mute uppercase mb-1" for="kycAddr">Street address</label>
+              <input id="kycAddr" type="text" class="w-full rounded-xl border border-gray-300 px-3 py-3 text-sm" placeholder="Street">
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <input id="kycCity" type="text" placeholder="City" class="rounded-xl border border-gray-300 px-3 py-3 text-sm">
+              <input id="kycState" type="text" maxlength="2" placeholder="ST" class="rounded-xl border border-gray-300 px-3 py-3 text-sm uppercase">
+              <input id="kycZip" type="text" placeholder="ZIP" class="rounded-xl border border-gray-300 px-3 py-3 text-sm">
+            </div>
+            <p id="kycError" class="text-sm text-cb-red min-h-[1.25rem]"></p>
+            <button type="submit" id="kycBtn" class="w-full py-3 rounded-full bg-cb-green text-white font-semibold hover:bg-cb-greenDark">
+              Upload ID &amp; run pre-validation
+            </button>
+          </form>
+          <div id="kycReviewActions" class="hidden space-y-2">
+            <p id="kycReviewMsg" class="text-sm text-amber-800 bg-amber-50 rounded-xl px-3 py-2">Package in review. Pre-validation auto-accepts; admin must approve before your virtual account is issued.</p>
+            <button type="button" id="kycGatewayBtn" class="w-full py-3 rounded-full bg-cb-green text-white font-semibold hover:bg-cb-greenDark">
+              Re-run pre-validation gateway
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl card-shadow p-4 text-sm text-cb-mute">
+          <p class="font-semibold text-cb-ink mb-1">Institution</p>
+          <p id="footerBank">Sovereignty Bank</p>
+          <p id="footerAddr"></p>
+        </div>
+
+        <button type="button" id="logoutBtn" class="w-full py-3 rounded-full border border-gray-300 bg-white font-semibold text-cb-mute">
+          Sign out
+        </button>
+      </section>
+    </main>
+
+    <nav class="bottom-nav fixed bottom-0 inset-x-0 bg-white border-t border-gray-200 z-50">
+      <div class="grid grid-cols-5 max-w-lg mx-auto">
+        <button type="button" data-tab="home" class="nav-btn active flex flex-col items-center gap-0.5 py-2.5 text-[10px] text-cb-mute font-semibold">
+          <i class="fa-solid fa-house text-base text-gray-400"></i> Home
+        </button>
+        <button type="button" data-tab="accounts" class="nav-btn flex flex-col items-center gap-0.5 py-2.5 text-[10px] text-cb-mute font-semibold">
+          <i class="fa-solid fa-wallet text-base text-gray-400"></i> Accounts
+        </button>
+        <button type="button" data-tab="transfer" class="nav-btn flex flex-col items-center gap-0.5 py-2.5 text-[10px] text-cb-mute font-semibold">
+          <i class="fa-solid fa-right-left text-base text-gray-400"></i> Transfer
+        </button>
+        <button type="button" data-tab="pay" class="nav-btn flex flex-col items-center gap-0.5 py-2.5 text-[10px] text-cb-mute font-semibold">
+          <i class="fa-solid fa-plus text-base text-gray-400"></i> Deposit
+        </button>
+        <button type="button" data-tab="profile" class="nav-btn flex flex-col items-center gap-0.5 py-2.5 text-[10px] text-cb-mute font-semibold">
+          <i class="fa-solid fa-user text-base text-gray-400"></i> Profile
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <div id="toast" class="fixed left-1/2 -translate-x-1/2 bottom-24 z-[60] hidden pointer-events-none">
+    <div id="toastInner" class="px-4 py-2.5 rounded-full bg-cb-greenDark text-white text-sm font-medium shadow-lg"></div>
+  </div>
+
+  <script>
+    (function () {
+      // API base: config.js (Netlify) → localStorage override → same origin → localhost
+      const API =
+        (window.SOVEREIGNTY_API && String(window.SOVEREIGNTY_API).replace(/\/$/, '')) ||
+        (localStorage.getItem('sovereignty_api_base') || '').replace(/\/$/, '') ||
+        ((location.protocol === 'http:' || location.protocol === 'https:') && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1'
+          ? location.origin
+          : (location.protocol === 'http:' || location.protocol === 'https:')
+            ? location.origin
+            : 'http://localhost:4242');
+
+      const DEVICE_KEY = 'sovereignty_device_id';
+      const TOKEN_KEY = 'sovereignty_session';
+      const PRIVACY_KEY = 'sovereignty_hide_bal';
+
+      let token = localStorage.getItem(TOKEN_KEY) || '';
+      let user = null;
+      let bank = null;
+      let ledger = [];
+      let hideBal = localStorage.getItem(PRIVACY_KEY) === '1';
+      let pendingChallenge = null;
+      let pendingDeviceId = null;
+      let depositMode = 'card';
+      let openBankPi = null;
+
+      function deviceId() {
+        let id = localStorage.getItem(DEVICE_KEY);
+        if (!id) {
+          // migrate old key if present
+          id = localStorage.getItem('primero_device_id') || ('dev_' + Math.random().toString(36).slice(2) + Date.now().toString(36));
+          localStorage.setItem(DEVICE_KEY, id);
+        }
+        return id;
+      }
+
+      function deviceLabel() {
+        return (navigator.userAgent || 'Browser').slice(0, 80);
+      }
+
+      function money(n) {
+        return '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function showBal(n) {
+        return hideBal ? '••••••' : money(n);
+      }
+
+      function toast(msg, err) {
+        const el = document.getElementById('toast');
+        const inner = document.getElementById('toastInner');
+        inner.textContent = msg;
+        inner.className = 'px-4 py-2.5 rounded-full text-white text-sm font-medium shadow-lg ' + (err ? 'bg-cb-red' : 'bg-cb-greenDark');
+        el.classList.remove('hidden');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.add('hidden'), 2800);
+      }
+
+      function showScreen(name) {
+        document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+        document.getElementById('screen-' + name).classList.add('active');
+      }
+
+      function goTab(name) {
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach((b) => {
+          b.classList.remove('active');
+          const icon = b.querySelector('i');
+          if (icon) icon.classList.add('text-gray-400');
+        });
+        const panel = document.getElementById('tab-' + name);
+        if (panel) panel.classList.add('active');
+        document.querySelectorAll('.nav-btn[data-tab="' + name + '"]').forEach((b) => {
+          b.classList.add('active');
+          const icon = b.querySelector('i');
+          if (icon) icon.classList.remove('text-gray-400');
+        });
+        history.replaceState(null, '', '#' + name);
+        window.scrollTo(0, 0);
+      }
+
+      async function api(path, opts) {
+        opts = opts || {};
+        const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+        if (token) headers.Authorization = 'Bearer ' + token;
+        const res = await fetch(API + path, Object.assign({}, opts, { headers }));
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const err = new Error(data.error || res.statusText || 'Request failed');
+          err.status = res.status;
+          err.data = data;
+          throw err;
+        }
+        return data;
+      }
+
+      function initials(name) {
+        const p = String(name || '').trim().split(/\s+/).filter(Boolean);
+        if (!p.length) return '?';
+        if (p.length === 1) return p[0].slice(0, 2).toUpperCase();
+        return (p[0][0] + p[p.length - 1][0]).toUpperCase();
+      }
+
+      function greeting() {
+        const h = new Date().getHours();
+        if (h < 12) return 'Good morning';
+        if (h < 17) return 'Good afternoon';
+        return 'Good evening';
+      }
+
+      function applyBank(b) {
+        bank = b;
+        if (!b) return;
+        const name = b.displayName || b.legalName || 'Sovereignty Bank';
+        const addr = b.formattedAddress || [
+          b.address?.line1,
+          b.address?.line2,
+          [b.address?.city, b.address?.state, b.address?.zip].filter(Boolean).join(', '),
+        ].filter(Boolean).join(', ');
+        document.getElementById('loginBrand').textContent = name;
+        document.getElementById('loginLocation').textContent = addr;
+        document.getElementById('bankNameLine').textContent = name;
+        document.getElementById('bankAddrLine').textContent = addr;
+        document.getElementById('bankPhoneLine').textContent = b.phone || '';
+        document.getElementById('footerBank').textContent = name;
+        document.getElementById('footerAddr').textContent = addr + (b.phone ? ' · ' + b.phone : '');
+      }
+
+      function renderStatusBanner(u) {
+        const el = document.getElementById('statusBanner');
+        if (!el || !u) return;
+        if (u.kycVerified && u.accountStatus === 'active') {
+          if (u.isTestAccount) {
+            el.className = 'rounded-2xl px-4 py-3 text-sm card-shadow bg-cb-greenLight text-cb-green';
+            el.textContent = 'MVP test account · Active & verified · Full history retained';
+            el.classList.remove('hidden');
+          } else {
+            el.classList.add('hidden');
+          }
+          return;
+        }
+        el.classList.remove('hidden');
+        if (u.accountStatus === 'awaiting_admin' || (u.preValidated && u.kycStatus === 'kyc_review' && u.kycDocument?.hasIdImage)) {
+          el.className = 'rounded-2xl px-4 py-3 text-sm card-shadow bg-amber-50 text-amber-900';
+          el.innerHTML = 'Pre-validation accepted · awaiting <strong>admin approval</strong> before virtual account. Open <button type="button" data-tab="profile" class="underline font-semibold">Profile</button>.';
+        } else if (u.kycStatus === 'kyc_review') {
+          el.className = 'rounded-2xl px-4 py-3 text-sm card-shadow bg-amber-50 text-amber-900';
+          el.innerHTML = 'KYC submitted — pre-validation / admin review in progress. <button type="button" data-tab="profile" class="underline font-semibold">Profile</button>';
+        } else if (u.kycStatus === 'rejected') {
+          el.className = 'rounded-2xl px-4 py-3 text-sm card-shadow bg-red-50 text-red-800';
+          el.textContent = 'KYC was rejected. Upload your ID again and resubmit.';
+        } else if (u.preValidated && (u.kycStatus === 'pending_id_upload' || u.accountStatus === 'pending_id')) {
+          el.className = 'rounded-2xl px-4 py-3 text-sm card-shadow bg-sky-50 text-sky-900';
+          el.innerHTML = 'Signup pre-validated · upload government ID in <button type="button" data-tab="profile" class="underline font-semibold">Profile</button>.';
+        } else {
+          el.className = 'rounded-2xl px-4 py-3 text-sm card-shadow bg-amber-50 text-amber-900';
+          el.innerHTML = 'Complete KYC + ID upload to request a virtual account. <button type="button" data-tab="profile" class="underline font-semibold">Start verification</button>';
+        }
+        el.querySelectorAll('[data-tab]').forEach((btn) => {
+          btn.addEventListener('click', () => goTab(btn.getAttribute('data-tab')));
+        });
+      }
+
+      function renderVirtualAccount(u) {
+        const badge = document.getElementById('vaStatusBadge');
+        const details = document.getElementById('vaDetails');
+        const hint = document.getElementById('vaHint');
+        const issueBtn = document.getElementById('issueVaBtn');
+        const va = u && u.virtualAccount;
+
+        if (!u || !u.kycVerified) {
+          badge.textContent = u && u.kycStatus === 'kyc_review' ? 'KYC review' : 'Pending KYC';
+          badge.className = 'text-[10px] h-fit px-2 py-1 rounded-full bg-amber-50 text-amber-800 font-semibold';
+          details.classList.add('hidden');
+          issueBtn.classList.add('hidden');
+          hint.textContent = 'Complete identity verification to generate Stripe virtual account numbers.';
+          return;
+        }
+
+        if (va && va.routingNumber) {
+          badge.textContent = 'Active';
+          badge.className = 'text-[10px] h-fit px-2 py-1 rounded-full bg-cb-greenLight text-cb-green font-semibold';
+          details.classList.remove('hidden');
+          issueBtn.classList.add('hidden');
+          hint.textContent = 'Stripe-issued. Use these details for external ACH/wire. Branch location is Sovereignty Bank’s Scranton address.';
+          document.getElementById('vaBeneficiary').textContent = va.beneficiaryName || ('Sovereignty Bank / ' + (u.fullName || ''));
+          document.getElementById('vaBankName').textContent = va.bankName || 'Stripe partner bank';
+          document.getElementById('vaRouting').textContent = va.routingNumber;
+          document.getElementById('vaAccount').textContent = va.accountNumber || ('••••' + (va.accountNumberLast4 || ''));
+          document.getElementById('vaAddress').textContent = va.bankAddress || (bank && bank.formattedAddress) || '';
+        } else if (va && va.status === 'pending_stripe_bank_transfers') {
+          badge.textContent = 'Awaiting Stripe';
+          badge.className = 'text-[10px] h-fit px-2 py-1 rounded-full bg-amber-50 text-amber-800 font-semibold';
+          details.classList.add('hidden');
+          issueBtn.classList.remove('hidden');
+          issueBtn.textContent = 'Retry Stripe virtual account';
+          hint.textContent = va.pendingReason ||
+            'Stripe customer linked. Enable Bank transfers in Dashboard → Payment methods, then retry. Card deposits still work.';
+        } else {
+          badge.textContent = 'Ready to issue';
+          badge.className = 'text-[10px] h-fit px-2 py-1 rounded-full bg-blue-50 text-blue-800 font-semibold';
+          details.classList.add('hidden');
+          issueBtn.classList.remove('hidden');
+          issueBtn.textContent = 'Issue virtual account (Stripe)';
+          hint.textContent = 'KYC approved. Issue your Stripe virtual account to receive external transfers.';
+        }
+      }
+
+      function applyUser(u, led) {
+        user = u;
+        if (led) ledger = led;
+        const check = Number(u.checking || 0);
+        const save = Number(u.savings || 0);
+        document.getElementById('totalBal').textContent = showBal(check + save);
+        document.getElementById('checkBal').textContent = showBal(check);
+        document.getElementById('saveBal').textContent = showBal(save);
+        document.getElementById('acctCheck').textContent = showBal(check);
+        document.getElementById('acctSave').textContent = showBal(save);
+
+        const name = u.fullName || 'Member';
+        document.getElementById('headerGreeting').textContent = greeting() + ', ' + name.split(' ')[0];
+        document.getElementById('headerAvatar').textContent = initials(name);
+        document.getElementById('profileAvatar').textContent = initials(name);
+        document.getElementById('profileName').textContent = name;
+        document.getElementById('profileContact').textContent = [u.email, u.phone].filter(Boolean).join(' · ');
+        document.getElementById('acctStatusLine').textContent =
+          'Status: ' + (u.accountStatus || '—') + (u.isTestAccount ? ' · MVP test account' : '');
+
+        const nameInput = document.getElementById('setName');
+        nameInput.value = name;
+        if (u.nameLocked || u.kycVerified) {
+          nameInput.readOnly = true;
+          nameInput.classList.add('locked-field');
+          document.getElementById('nameLockNote').classList.remove('hidden');
+        } else {
+          nameInput.readOnly = false;
+          nameInput.classList.remove('locked-field');
+          document.getElementById('nameLockNote').classList.add('hidden');
+        }
+        document.getElementById('setEmail').value = u.email || '';
+        document.getElementById('setPhone').value = u.phone || '';
+
+        const badge = document.getElementById('kycBadge');
+        const kycCard = document.getElementById('kycCard');
+        const review = document.getElementById('kycReviewActions');
+        const form = document.getElementById('kycForm');
+
+        const reviewMsg = document.getElementById('kycReviewMsg');
+        if (u.kycVerified) {
+          badge.textContent = 'Identity verified';
+          badge.className = 'text-xs font-semibold mt-1 text-cb-green';
+          kycCard.classList.add('hidden');
+        } else if (u.kycStatus === 'kyc_review' || u.accountStatus === 'awaiting_admin') {
+          badge.textContent = u.accountStatus === 'awaiting_admin' || u.preValidated
+            ? 'Pre-validated · awaiting admin'
+            : 'KYC in review';
+          badge.className = 'text-xs font-semibold mt-1 text-amber-700';
+          kycCard.classList.remove('hidden');
+          form.classList.add('hidden');
+          review.classList.remove('hidden');
+          if (reviewMsg) {
+            reviewMsg.textContent = u.kycGateway?.message ||
+              'Pre-validation auto-accepted. Admin must approve before your Stripe virtual account is provisioned.';
+          }
+        } else {
+          badge.textContent = u.kycStatus === 'rejected'
+            ? 'Verification rejected'
+            : u.preValidated
+              ? 'Pre-validated · upload ID'
+              : 'Identity not verified';
+          badge.className = 'text-xs font-semibold mt-1 text-amber-700';
+          kycCard.classList.remove('hidden');
+          form.classList.remove('hidden');
+          review.classList.add('hidden');
+          document.getElementById('kycLegalName').value = name;
+        }
+
+        renderStatusBanner(u);
+        renderVirtualAccount(u);
+        renderLedger();
+        document.getElementById('privacyIcon').className = hideBal ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+      }
+
+      function renderLedger() {
+        const rows = (ledger || []).slice(0, 80);
+        const fullHtml = rows.length
+          ? rows.map((t) => {
+              const amt = hideBal ? '••••' : ((t.credit ? '+' : '−') + money(t.amount));
+              const d = t.date ? new Date(t.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+              return (
+                '<div class="px-4 py-3 flex items-center gap-3">' +
+                '<div class="w-9 h-9 rounded-full ' + (t.credit ? 'bg-cb-greenLight text-cb-green' : 'bg-gray-100 text-cb-mute') + ' flex items-center justify-center shrink-0">' +
+                '<i class="fa-solid ' + (t.credit ? 'fa-arrow-down' : 'fa-arrow-up') + ' text-xs"></i></div>' +
+                '<div class="flex-1 min-w-0"><p class="text-sm font-semibold truncate">' + escapeHtml(t.desc || t.type) + '</p>' +
+                '<p class="text-xs text-cb-mute">' + escapeHtml(t.type || '') + (d ? ' · ' + d : '') + '</p></div>' +
+                '<div class="text-sm font-bold tabular-nums ' + (t.credit && !hideBal ? 'text-cb-green' : '') + '">' + amt + '</div></div>'
+              );
+            }).join('')
+          : '<p class="px-4 py-8 text-center text-sm text-cb-mute">No transactions yet</p>';
+
+        document.getElementById('homeLedger').innerHTML = rows.slice(0, 5).length
+          ? rows.slice(0, 5).map((t) => {
+              const amt = hideBal ? '••••' : ((t.credit ? '+' : '−') + money(t.amount));
+              return (
+                '<div class="px-4 py-3 flex items-center gap-3 border-b border-gray-50 last:border-0">' +
+                '<div class="flex-1 min-w-0"><p class="text-sm font-semibold truncate">' + escapeHtml(t.desc || '') + '</p></div>' +
+                '<div class="text-sm font-bold tabular-nums">' + amt + '</div></div>'
+              );
+            }).join('')
+          : '<p class="px-4 py-6 text-center text-sm text-cb-mute">No recent activity</p>';
+        document.getElementById('fullLedger').innerHTML = fullHtml;
+      }
+
+      function escapeHtml(s) {
+        return String(s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      async function refreshMe() {
+        const data = await api('/api/me');
+        applyBank(data.bank);
+        applyUser(data.user, data.ledger || []);
+      }
+
+      async function enterApp(sessionToken, u, b) {
+        token = sessionToken;
+        localStorage.setItem(TOKEN_KEY, token);
+        if (b) applyBank(b);
+        if (u) applyUser(u, []);
+        await refreshMe();
+        showScreen('app');
+        const hash = (location.hash || '#home').replace('#', '') || 'home';
+        goTab(['home', 'accounts', 'transfer', 'pay', 'activity', 'profile'].includes(hash) ? hash : 'home');
+      }
+
+      function setDepositMode(mode) {
+        depositMode = mode;
+        document.getElementById('depModeCard').className =
+          'dep-mode flex-1 py-2 rounded-lg text-sm font-semibold ' + (mode === 'card' ? 'bg-white card-shadow text-cb-green' : 'text-cb-mute');
+        document.getElementById('depModeBank').className =
+          'dep-mode flex-1 py-2 rounded-lg text-sm font-semibold ' + (mode === 'bank' ? 'bg-white card-shadow text-cb-green' : 'text-cb-mute');
+        document.getElementById('depositBtnLabel').textContent =
+          mode === 'card' ? 'Continue to Stripe' : 'Generate bank transfer instructions';
+      }
+
+      // Boot
+      fetch(API + '/api/bank').then((r) => r.json()).then((d) => {
+        if (d.bank) applyBank(d.bank);
+        document.getElementById('stripeStatus').textContent = d.stripeConfigured
+          ? ('Stripe · ' + (d.mode || 'ready'))
+          : 'Stripe not configured on server';
+      }).catch(() => {
+        document.getElementById('stripeStatus').textContent = 'Start server: npm start';
+      });
+
+      // Migrate session key
+      if (!token) {
+        const old = localStorage.getItem('primero_session');
+        if (old) {
+          token = old;
+          localStorage.setItem(TOKEN_KEY, old);
+        }
+      }
+
+      if (token) {
+        refreshMe().then(() => {
+          showScreen('app');
+          goTab((location.hash || '#home').replace('#', '') || 'home');
+        }).catch(() => {
+          token = '';
+          localStorage.removeItem(TOKEN_KEY);
+          showScreen('login');
+        });
+      }
+
+      (async function handleStripeReturn() {
+        const params = new URLSearchParams(location.search);
+        if (params.get('stripe_success') && params.get('session_id') && token) {
+          try {
+            const data = await api('/api/stripe/session/' + encodeURIComponent(params.get('session_id')));
+            if (data.paid) {
+              toast('Deposit completed');
+              await refreshMe();
+            }
+          } catch (_) {}
+          history.replaceState(null, '', location.pathname + '#home');
+        }
+        if (params.get('stripe_cancel')) {
+          toast('Payment canceled', true);
+          history.replaceState(null, '', location.pathname + '#pay');
+        }
+      })();
+
+      document.getElementById('goSignup').addEventListener('click', () => {
+        document.getElementById('signupError').textContent = '';
+        showScreen('signup');
+      });
+      document.getElementById('signupBack').addEventListener('click', () => showScreen('login'));
+
+      document.getElementById('signupForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const err = document.getElementById('signupError');
+        err.textContent = '';
+        const pass = document.getElementById('suPass').value;
+        const pass2 = document.getElementById('suPass2').value;
+        if (pass !== pass2) {
+          err.textContent = 'Passwords do not match';
+          return;
+        }
+        const btn = document.getElementById('signupBtn');
+        btn.disabled = true;
+        try {
+          const data = await api('/api/auth/signup', {
+            method: 'POST',
+            body: JSON.stringify({
+              username: document.getElementById('suUser').value.trim(),
+              password: pass,
+              email: document.getElementById('suEmail').value.trim(),
+              phone: document.getElementById('suPhone').value.trim() || undefined,
+              fullName: document.getElementById('suFullName').value.trim() || undefined,
+              deviceId: deviceId(),
+              deviceLabel: deviceLabel(),
+            }),
+          });
+          if (data.token && data.user) {
+            await enterApp(data.token, data.user, data.bank);
+            toast('Account created — you are signed in');
+          } else {
+            document.getElementById('loginUser').value = document.getElementById('suUser').value.trim();
+            document.getElementById('loginPass').value = pass;
+            showScreen('login');
+            toast('Account created — sign in to continue');
+          }
+        } catch (ex) {
+          err.textContent = ex.message || 'Signup failed';
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const err = document.getElementById('loginError');
+        err.textContent = '';
+        const btn = document.getElementById('loginBtn');
+        btn.disabled = true;
+        try {
+          const data = await api('/api/auth/login', {
+            method: 'POST',
+            body: JSON.stringify({
+              username: document.getElementById('loginUser').value.trim(),
+              password: document.getElementById('loginPass').value,
+              deviceId: deviceId(),
+              deviceLabel: deviceLabel(),
+            }),
+          });
+          if (data.requiresOtp) {
+            pendingChallenge = data.challengeId;
+            pendingDeviceId = deviceId();
+            document.getElementById('otpHint').textContent =
+              'Code sent for device approval' + (data.destinationHint ? ' · ' + data.destinationHint : '');
+            const test = document.getElementById('otpTest');
+            if (data.testOtp) {
+              test.textContent = 'Test mode code: ' + data.testOtp;
+              test.classList.remove('hidden');
+            } else {
+              test.classList.add('hidden');
+            }
+            document.getElementById('otpError').textContent = '';
+            document.getElementById('otpCode').value = '';
+            showScreen('otp');
+          } else {
+            await enterApp(data.token, data.user, data.bank);
+            toast('Signed in');
+          }
+        } catch (ex) {
+          err.textContent = ex.message || 'Sign-in failed';
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById('otpBack').addEventListener('click', () => showScreen('login'));
+      document.getElementById('otpForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const err = document.getElementById('otpError');
+        err.textContent = '';
+        const btn = document.getElementById('otpBtn');
+        btn.disabled = true;
+        try {
+          const data = await api('/api/auth/verify-otp', {
+            method: 'POST',
+            body: JSON.stringify({
+              challengeId: pendingChallenge,
+              otp: document.getElementById('otpCode').value.trim(),
+              deviceId: pendingDeviceId || deviceId(),
+              deviceLabel: deviceLabel(),
+            }),
+          });
+          await enterApp(data.token, data.user, data.bank);
+          toast('Device approved');
+        } catch (ex) {
+          err.textContent = ex.message || 'Verification failed';
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById('togglePass').addEventListener('click', () => {
+        const i = document.getElementById('loginPass');
+        i.type = i.type === 'password' ? 'text' : 'password';
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', async () => {
+        try { await api('/api/auth/logout', { method: 'POST', body: '{}' }); } catch (_) {}
+        token = '';
+        localStorage.removeItem(TOKEN_KEY);
+        user = null;
+        showScreen('login');
+      });
+
+      document.getElementById('privacyBtn').addEventListener('click', () => {
+        hideBal = !hideBal;
+        localStorage.setItem(PRIVACY_KEY, hideBal ? '1' : '0');
+        if (user) applyUser(user, ledger);
+      });
+
+      document.querySelectorAll('[data-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => goTab(btn.getAttribute('data-tab')));
+      });
+
+      let xferMode = 'internal'; // internal | external | 401k
+      let lastGeneratedDest = null;
+
+      function setXferMode(mode) {
+        xferMode = mode;
+        const map = {
+          internal: 'xferModeInternal',
+          external: 'xferModeExternal',
+          '401k': 'xferMode401k',
+        };
+        Object.entries(map).forEach(([m, id]) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const on = m === mode;
+          el.className = on
+            ? 'xfer-mode flex-1 py-2 rounded-lg text-sm font-semibold bg-white shadow-sm'
+            : 'xfer-mode flex-1 py-2 rounded-lg text-sm font-semibold text-cb-mute';
+        });
+        const isExt = mode !== 'internal';
+        document.getElementById('xferInternalTo').classList.toggle('hidden', isExt);
+        document.getElementById('xferExternalFields').classList.toggle('hidden', !isExt);
+        if (mode === '401k' && !document.getElementById('xferDestLabel').value) {
+          document.getElementById('xferDestLabel').value = '401(k) custodial account';
+        }
+        document.getElementById('xferBtn').textContent =
+          mode === 'internal' ? 'Submit transfer' : mode === '401k' ? 'Send to 401(k)' : 'Submit external transfer';
+      }
+
+      function showDestPreview(dest, wrapped) {
+        const box = document.getElementById('xferDestPreview');
+        if (!dest) {
+          box.classList.add('hidden');
+          return;
+        }
+        lastGeneratedDest = dest;
+        box.classList.remove('hidden');
+        box.innerHTML =
+          '<p class="font-semibold text-cb-ink">' +
+          (dest.label || 'Destination') +
+          ' · ' +
+          (dest.status || '') +
+          '</p>' +
+          '<p>Bank: ' +
+          (dest.bankName || '—') +
+          '</p>' +
+          '<p>Routing: ' +
+          (dest.routingNumber || 'pending') +
+          '</p>' +
+          '<p>Account: ' +
+          (dest.accountNumber || dest.accountNumberFull || 'pending') +
+          '</p>' +
+          (wrapped
+            ? '<p class="text-cb-mute mt-1">Wrapped API: ' +
+              (wrapped.method || JSON.stringify(wrapped)) +
+              '</p>'
+            : '');
+      }
+
+      document.getElementById('xferModeInternal').addEventListener('click', () => setXferMode('internal'));
+      document.getElementById('xferModeExternal').addEventListener('click', () => setXferMode('external'));
+      document.getElementById('xferMode401k').addEventListener('click', () => setXferMode('401k'));
+
+      document.getElementById('genDestBtn').addEventListener('click', async () => {
+        const err = document.getElementById('xferError');
+        err.textContent = '';
+        const btn = document.getElementById('genDestBtn');
+        btn.disabled = true;
+        try {
+          const body = {
+            type: xferMode === '401k' ? '401k' : 'external',
+            label:
+              document.getElementById('xferDestLabel').value.trim() ||
+              (xferMode === '401k' ? '401(k) custodial account' : 'External bank account'),
+            routingNumber: document.getElementById('xferRouting').value.trim() || undefined,
+            accountNumber: document.getElementById('xferAccount').value.trim() || undefined,
+          };
+          const data = await api('/api/transfer/destinations', {
+            method: 'POST',
+            body: JSON.stringify(body),
+          });
+          showDestPreview(data.destination, data.wrappedRequest);
+          toast(data.pending ? (data.message || 'Destination pending Stripe') : 'Destination generated');
+        } catch (ex) {
+          err.textContent = ex.message;
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById('xferBtn').addEventListener('click', async () => {
+        const err = document.getElementById('xferError');
+        err.textContent = '';
+        try {
+          let payload;
+          if (xferMode === 'internal') {
+            payload = {
+              mode: 'internal',
+              from: document.getElementById('fromAcct').value,
+              to: document.getElementById('toAcct').value,
+              amount: Number(document.getElementById('xferAmt').value),
+            };
+          } else {
+            payload = {
+              mode: 'external',
+              from: document.getElementById('fromAcct').value,
+              to: xferMode === '401k' ? '401k' : 'external',
+              purpose: xferMode === '401k' ? '401k' : 'external',
+              amount: Number(document.getElementById('xferAmt').value),
+              generateDestination: true,
+              destinationId: lastGeneratedDest && lastGeneratedDest.id ? lastGeneratedDest.id : undefined,
+              destination: {
+                type: xferMode === '401k' ? '401k' : 'external',
+                label:
+                  document.getElementById('xferDestLabel').value.trim() ||
+                  (xferMode === '401k' ? '401(k) custodial account' : 'External bank account'),
+                routingNumber: document.getElementById('xferRouting').value.trim() || undefined,
+                accountNumber: document.getElementById('xferAccount').value.trim() || undefined,
+              },
+            };
+          }
+          const data = await api('/api/transfer', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+          });
+          applyUser(data.user, data.ledger || []);
+          document.getElementById('xferAmt').value = '';
+          if (data.destination) showDestPreview(data.destination, data.wrappedRequest);
+          toast(
+            data.mode === 'external'
+              ? data.pendingDestination
+                ? 'External transfer recorded (destination pending)'
+                : 'External transfer complete'
+              : 'Transfer complete'
+          );
+        } catch (ex) {
+          err.textContent = ex.message;
+        }
+      });
+
+      document.getElementById('depModeCard').addEventListener('click', () => setDepositMode('card'));
+      document.getElementById('depModeBank').addEventListener('click', () => setDepositMode('bank'));
+
+      document.getElementById('depositBtn').addEventListener('click', async () => {
+        const err = document.getElementById('payError');
+        err.textContent = '';
+        const btn = document.getElementById('depositBtn');
+        btn.disabled = true;
+        try {
+          if (depositMode === 'card') {
+            const data = await api('/api/stripe/create-checkout', {
+              method: 'POST',
+              body: JSON.stringify({
+                amount: Number(document.getElementById('depositAmt').value),
+                description: document.getElementById('depositNote').value.trim() || 'Account deposit',
+                purpose: 'deposit',
+              }),
+            });
+            if (!data.url) throw new Error('No checkout URL');
+            window.location.href = data.url;
+            return;
+          }
+
+          // Bank transfer
+          if (!user?.kycVerified) {
+            throw new Error('KYC approval required before receiving bank transfers');
+          }
+          const data = await api('/api/stripe/create-bank-transfer', {
+            method: 'POST',
+            body: JSON.stringify({
+              amount: Number(document.getElementById('depositAmt').value),
+              description: document.getElementById('depositNote').value.trim() || 'External bank transfer',
+            }),
+          });
+          openBankPi = data.paymentIntentId;
+          const card = document.getElementById('bankInstrCard');
+          const body = document.getElementById('bankInstrBody');
+          card.classList.remove('hidden');
+          const i = data.instructions;
+          if (data.status === 'succeeded') {
+            body.innerHTML = '<p class="text-cb-green font-semibold">Transfer already settled via customer balance.</p>';
+            await refreshMe();
+            toast('Bank transfer credited');
+          } else if (i) {
+            body.innerHTML =
+              '<div class="flex justify-between"><span class="text-cb-mute">Amount</span><span class="font-semibold">' + money(i.amountRemaining || data.amount) + '</span></div>' +
+              '<div class="flex justify-between"><span class="text-cb-mute">Bank</span><span>' + escapeHtml(i.bankName || '—') + '</span></div>' +
+              '<div class="flex justify-between gap-2"><span class="text-cb-mute">Routing</span><span class="mono">' + escapeHtml(i.routingNumber || '—') + '</span></div>' +
+              '<div class="flex justify-between gap-2"><span class="text-cb-mute">Account</span><span class="mono">' + escapeHtml(i.accountNumber || '—') + '</span></div>' +
+              (i.reference ? '<div class="flex justify-between gap-2"><span class="text-cb-mute">Reference</span><span class="mono text-xs">' + escapeHtml(i.reference) + '</span></div>' : '') +
+              (i.hostedInstructionsUrl ? '<a class="block text-cb-green font-semibold text-sm mt-2" target="_blank" rel="noopener" href="' + escapeHtml(i.hostedInstructionsUrl) + '">Open Stripe instructions →</a>' : '');
+            toast('Bank instructions ready');
+          } else {
+            body.innerHTML = '<p class="text-cb-mute">PaymentIntent ' + escapeHtml(data.paymentIntentId) + ' · status ' + escapeHtml(data.status) + '</p>';
+          }
+          if (data.user) applyUser(data.user, ledger);
+        } catch (ex) {
+          err.textContent = ex.message;
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById('refreshBankPi').addEventListener('click', async () => {
+        if (!openBankPi) return toast('No open transfer', true);
+        try {
+          const data = await api('/api/stripe/bank-transfer/' + encodeURIComponent(openBankPi));
+          if (data.status === 'succeeded') {
+            toast('Transfer received');
+            applyUser(data.user, data.ledger || []);
+          } else {
+            toast('Status: ' + data.status);
+          }
+        } catch (ex) {
+          toast(ex.message, true);
+        }
+      });
+
+      document.getElementById('profileForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          const body = {
+            email: document.getElementById('setEmail').value.trim(),
+            phone: document.getElementById('setPhone').value.trim(),
+          };
+          if (!user?.kycVerified) {
+            body.fullName = document.getElementById('setName').value.trim();
+          }
+          const data = await api('/api/me/profile', { method: 'PATCH', body: JSON.stringify(body) });
+          applyUser(data.user, ledger);
+          toast('Profile saved');
+        } catch (ex) {
+          toast(ex.message, true);
+        }
+      });
+
+      function readFileAsDataUrl(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error('Could not read ID file'));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      document.getElementById('kycIdFile')?.addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        const label = document.getElementById('kycIdFileName');
+        if (f && label) {
+          label.textContent = 'Selected: ' + f.name + ' (' + Math.round(f.size / 1024) + ' KB)';
+          label.classList.remove('hidden');
+        } else if (label) {
+          label.classList.add('hidden');
+        }
+      });
+
+      document.getElementById('kycForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const err = document.getElementById('kycError');
+        err.textContent = '';
+        const btn = document.getElementById('kycBtn');
+        btn.disabled = true;
+        try {
+          const fileInput = document.getElementById('kycIdFile');
+          const file = fileInput && fileInput.files && fileInput.files[0];
+          if (!file) throw new Error('Upload a photo or scan of your government ID');
+          if (file.size > 8 * 1024 * 1024) throw new Error('ID file must be under 8MB');
+          const dataUrl = await readFileAsDataUrl(file);
+          const data = await api('/api/kyc/submit', {
+            method: 'POST',
+            body: JSON.stringify({
+              legalFullName: document.getElementById('kycLegalName').value.trim(),
+              dateOfBirth: document.getElementById('kycDob').value,
+              ssnLast4: document.getElementById('kycSsn').value.trim(),
+              idType: document.getElementById('kycIdType').value,
+              idNumber: document.getElementById('kycIdNumber').value.trim(),
+              idState: document.getElementById('kycIdState').value.trim().toUpperCase(),
+              idExpiration: document.getElementById('kycIdExp').value || undefined,
+              address: {
+                line1: document.getElementById('kycAddr').value.trim(),
+                city: document.getElementById('kycCity').value.trim(),
+                state: document.getElementById('kycState').value.trim().toUpperCase(),
+                zip: document.getElementById('kycZip').value.trim(),
+                country: 'US',
+              },
+              idDocument: {
+                dataUrl,
+                fileName: file.name,
+                mimeType: file.type || 'image/jpeg',
+              },
+              runGateway: true,
+            }),
+          });
+          if (data.user) applyUser(data.user, ledger);
+          else if (data.gateway?.user) applyUser(data.gateway.user, ledger);
+          else await refreshMe();
+          toast(
+            (data.gateway && data.gateway.message) ||
+              data.message ||
+              'ID uploaded · pre-validation complete'
+          );
+        } catch (ex) {
+          err.textContent = ex.message;
+          try { await refreshMe(); } catch (_) {}
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById('kycGatewayBtn').addEventListener('click', async () => {
+        const btn = document.getElementById('kycGatewayBtn');
+        btn.disabled = true;
+        try {
+          const gw = await api('/api/kyc/gateway/verify', { method: 'POST', body: '{}' });
+          if (gw.user) applyUser(gw.user, ledger);
+          else await refreshMe();
+          toast(gw.message || 'Gateway complete');
+        } catch (ex) {
+          toast(ex.message, true);
+          try { await refreshMe(); } catch (_) {}
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById('issueVaBtn').addEventListener('click', async () => {
+        const btn = document.getElementById('issueVaBtn');
+        btn.disabled = true;
+        try {
+          const data = await api('/api/accounts/virtual/issue', { method: 'POST', body: '{}' });
+          if (data.user) applyUser(data.user, ledger);
+          else await refreshMe();
+          toast(data.pending ? (data.message || 'Waiting on Stripe Bank transfers') : 'Virtual account issued', Boolean(data.pending));
+        } catch (ex) {
+          toast(ex.message, true);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.querySelectorAll('.copy-va').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-copy-target');
+          const text = document.getElementById(id)?.textContent || '';
+          try {
+            await navigator.clipboard.writeText(text);
+            toast('Copied');
+          } catch {
+            toast('Copy failed', true);
+          }
+        });
+      });
+
+      document.getElementById('kycIdState').addEventListener('input', (e) => {
+        e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2);
+      });
+      document.getElementById('kycState').addEventListener('input', (e) => {
+        e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2);
+      });
+    })();
+  </script>
+</body>
+</html>

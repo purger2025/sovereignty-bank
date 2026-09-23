@@ -1,0 +1,723 @@
+[
+  {
+    "id": "t48",
+    "desc": "External transfer · 401(k) custodian contribution",
+    "type": "External transfer",
+    "date": "Jul 24, 2026",
+    "amount": 14000,
+    "credit": false,
+    "metadata": {
+      "category": "retirement_401k",
+      "plan": null,
+      "forensic": "capital_residual_to_401k",
+      "capitalSource": "june4_800k",
+      "amountUsd": 14000,
+      "destinationType": "401k",
+      "destinationLabel": "401(k) custodial account",
+      "transferApi": "external"
+    }
+  },
+  {
+    "id": "t47",
+    "desc": "Office supplies & ops",
+    "type": "Debit",
+    "date": "Jul 23, 2026",
+    "amount": 32658.92,
+    "credit": false,
+    "metadata": {
+      "category": "operating",
+      "plan": null,
+      "forensic": "capital_disbursement",
+      "capitalSource": "june4_800k",
+      "seed": 32
+    }
+  },
+  {
+    "id": "t46",
+    "desc": "Ground transport & logistics",
+    "type": "Debit",
+    "date": "Jul 21, 2026",
+    "amount": 8910.8,
+    "credit": false,
+    "metadata": {
+      "category": "operating",
+      "plan": null,
+      "forensic": "capital_disbursement",
+      "capitalSource": "june4_800k",
+      "seed": 31
+    }
+  },
+  {
+    "id": "t45",
+    "desc": "Fuel & fleet ops",
+    "type": "Debit",
+    "date": "Jul 19, 2026",
+    "amount": 8826.74,
+    "credit": false,
+    "metadata": {
+      "category": "operating",
+      "plan": null,
+      "forensic": "capital_disbursement",
+      "capitalSource": "june4_800k",
+      "seed": 30
+    }
+  },
+  {
+    "id": "t44",
+    "desc": "Marketing & media buy",
+    "type": "Debit",
+    "date": "Jul 17, 2026",
+    "amount": 17485.35,
+    "credit": false,
+    "metadata": {
+      "category": "marketing",
+      "plan": null,
+      "forensic": "capital_disbursement",
+      "capitalSource": "june4_800k",
+      "seed": 29
+    }
+  },
+  {
+    "id": "t43",
+    "desc": "Legal & compliance retainers · prepaid",
+    "type": "ACH debit",
+    "date": "Jul 15, 2026",
+    "amount": 12987.91,
+    "credit": false,
+    "metadata": {
+      "category": "service_provider",
+      "plan": "prepaid",
+      "billingPlan": "prepaid_retainer",
+      "provider": "legal",
+      "forensic": "capital_disbursement",
+      "capitalSource": "june4_800k",
+      "seed": 28
+    }
+  },
+  {
+    "id": "t42",
+    "desc": "Insurance premium · commercial prepaid",
+    "type": "ACH debit",
+    "date": "Jul 13, 2026",
+    "amount": 12861.82,
+    "credit": false,
+    "metadata": {
+      "category": "service_provider",
+      "plan": "prepaid",
+      "billingPlan": "prepaid_annual",
+      "provider": "insurance",
+      "forensic": "capital_disbursement",
+      "capitalSource": "june4_800k",
+      "seed": 27
+    }
+  },
+  {
+    "id": "t41",
+    "desc": "SaaS productivity suite · prepaid plan",
+    "type": "Bill pay",
+    "date": "Jul 11, 2026",
+    "amount": 8490.48,
+    "credit": false,
+    "metadata": {
+      "category": "service_provider",
+      "plan": "prepaid",
+      "billingPlan": "prepaid_monthly",
+      "provider": "saas",
+      "forensic": "capital_disbursement",
+      "capitalSource": "june4_800k",
+      "seed": 26
+    }
+  },
+  {
+    "id": "t40",
+    "desc": "Telecom backbone · prepaid plan",
+    "type": "Bill pay",
+    "date": "Jul 9, 2026",
+    "amount": 8406.42,
+    "credit": false,
+    "metadata": {
+      "category": "service_provider",
+      "plan": "prepaid",
+      "billingPlan": "prepaid_monthly",
+      "provider": "telecom",
+      "forensic": "capital_disbursement",
+      "capitalSource": "june4_800k",
+      "seed": 25
+    }
+  },
+  {
+    "id": "t39",
+    "desc": "Security monitoring · prepaid plan",
+    "type": "Bill pay",
+    "date": "Jul 7, 2026",
+    "amount": 12483.53,
+    "credit": false,
+    "metadata": {
+      "category": "service_provider",
+      "plan": "prepaid",
+      "billingPlan": "prepaid_monthly",
+      "provider": "security",
+      "forensic": "capital_disbursement",
+      "capitalSource": "june4_800k",
+      "seed": 24
+    }
+  },
+  {
+    "id": "t38",
+    "desc": "Cloud infrastructure · prepaid plan",
+    "type": "Bill pay",
+    "date": "Jul 5, 2026",
+    "amount": 16476.58,
+    "credit": false,
+    "metadata": {
+      "category": "service_provider",
+      "plan": "prepaid",
+      "billingPlan": "prepaid_monthly",
+      "provider": "cloud_infra",
+      "forensic": "capital_disbursement",
+      "capitalSource": "june4_800k",
+      "seed": 23
+    }
+  },
+  {
+    "id": "t37",
+    "desc": "Inventory restock",
+    "type": "Wire",
+    "date": "Jul 3, 2026",
+    "amount": 32616.9,
+    "credit": false,
+    "metadata": {
+      "category": "inventory",
+      "plan": null,
+      "forensic": "capital_disbursement",
+      "capitalSource": "june4_800k",
+      "seed": 22
+    }
+  },
+  {
+    "id": "t36",
+    "desc": "Equipment & fleet upgrade",
+    "type": "Debit",
+    "date": "Jul 1, 2026",
+    "amount": 32280.64,
+    "credit": false,
+    "metadata": {
+      "category": "capex",
+      "plan": null,
+      "forensic": "capital_disbursement",
+      "capitalSource": "june4_800k",
+      "seed": 21
+    }
+  },
+  {
+    "id": "t35",
+    "desc": "Escrow — facility expansion",
+    "type": "Wire",
+    "date": "Jun 29, 2026",
+    "amount": 47916.58,
+    "credit": false,
+    "metadata": {
+      "category": "escrow",
+      "plan": null,
+      "forensic": "capital_disbursement",
+      "capitalSource": "june4_800k",
+      "seed": 20
+    }
+  },
+  {
+    "id": "t34",
+    "desc": "Contractor 1099 payout",
+    "type": "ACH debit",
+    "date": "Jun 27, 2026",
+    "amount": 39510.16,
+    "credit": false,
+    "metadata": {
+      "category": "contractor",
+      "plan": null,
+      "forensic": "capital_disbursement",
+      "capitalSource": "june4_800k",
+      "seed": 19
+    }
+  },
+  {
+    "id": "t33",
+    "desc": "Vendor settlement · capital deployment",
+    "type": "Wire",
+    "date": "Jun 25, 2026",
+    "amount": 70361.71,
+    "credit": false,
+    "metadata": {
+      "category": "vendor",
+      "plan": null,
+      "forensic": "capital_disbursement",
+      "capitalSource": "june4_800k",
+      "seed": 18
+    }
+  },
+  {
+    "id": "t32",
+    "desc": "Payroll · biweekly cycle",
+    "type": "ACH debit",
+    "date": "Jun 23, 2026",
+    "amount": 85072.94,
+    "credit": false,
+    "metadata": {
+      "category": "payroll",
+      "plan": null,
+      "forensic": "capital_disbursement",
+      "capitalSource": "june4_800k",
+      "seed": 17
+    }
+  },
+  {
+    "id": "t31",
+    "desc": "Wire & account service fee",
+    "type": "Fee",
+    "date": "Jun 21, 2026",
+    "amount": 4539.47,
+    "credit": false,
+    "metadata": {
+      "category": "fee",
+      "plan": null,
+      "forensic": "capital_disbursement",
+      "capitalSource": "june4_800k",
+      "seed": 16
+    }
+  },
+  {
+    "id": "t30",
+    "desc": "Office supplies & ops",
+    "type": "Debit",
+    "date": "Jun 19, 2026",
+    "amount": 4497.43,
+    "credit": false,
+    "metadata": {
+      "category": "operating",
+      "plan": null,
+      "forensic": "capital_disbursement",
+      "capitalSource": "june4_800k",
+      "seed": 15
+    }
+  },
+  {
+    "id": "t29",
+    "desc": "Ground transport & logistics",
+    "type": "Debit",
+    "date": "Jun 18, 2026",
+    "amount": 8910.8,
+    "credit": false,
+    "metadata": {
+      "category": "operating",
+      "plan": null,
+      "forensic": "capital_disbursement",
+      "capitalSource": "june4_800k",
+      "seed": 14
+    }
+  },
+  {
+    "id": "t28",
+    "desc": "Fuel & fleet ops",
+    "type": "Debit",
+    "date": "Jun 17, 2026",
+    "amount": 8826.74,
+    "credit": false,
+    "metadata": {
+      "category": "operating",
+      "plan": null,
+      "forensic": "capital_disbursement",
+      "capitalSource": "june4_800k",
+      "seed": 13
+    }
+  },
+  {
+    "id": "t27",
+    "desc": "Marketing & media buy",
+    "type": "Debit",
+    "date": "Jun 16, 2026",
+    "amount": 17485.35,
+    "credit": false,
+    "metadata": {
+      "category": "marketing",
+      "plan": null,
+      "forensic": "capital_disbursement",
+      "capitalSource": "june4_800k",
+      "seed": 12
+    }
+  },
+  {
+    "id": "t26",
+    "desc": "Legal & compliance retainers · prepaid",
+    "type": "ACH debit",
+    "date": "Jun 15, 2026",
+    "amount": 12987.91,
+    "credit": false,
+    "metadata": {
+      "category": "service_provider",
+      "plan": "prepaid",
+      "billingPlan": "prepaid_retainer",
+      "provider": "legal",
+      "forensic": "capital_disbursement",
+      "capitalSource": "june4_800k",
+      "seed": 11
+    }
+  },
+  {
+    "id": "t25",
+    "desc": "Insurance premium · commercial prepaid",
+    "type": "ACH debit",
+    "date": "Jun 14, 2026",
+    "amount": 12861.82,
+    "credit": false,
+    "metadata": {
+      "category": "service_provider",
+      "plan": "prepaid",
+      "billingPlan": "prepaid_annual",
+      "provider": "insurance",
+      "forensic": "capital_disbursement",
+      "capitalSource": "june4_800k",
+      "seed": 10
+    }
+  },
+  {
+    "id": "t24",
+    "desc": "SaaS productivity suite · prepaid plan",
+    "type": "Bill pay",
+    "date": "Jun 13, 2026",
+    "amount": 8490.48,
+    "credit": false,
+    "metadata": {
+      "category": "service_provider",
+      "plan": "prepaid",
+      "billingPlan": "prepaid_monthly",
+      "provider": "saas",
+      "forensic": "capital_disbursement",
+      "capitalSource": "june4_800k",
+      "seed": 9
+    }
+  },
+  {
+    "id": "t23",
+    "desc": "Telecom backbone · prepaid plan",
+    "type": "Bill pay",
+    "date": "Jun 12, 2026",
+    "amount": 8406.42,
+    "credit": false,
+    "metadata": {
+      "category": "service_provider",
+      "plan": "prepaid",
+      "billingPlan": "prepaid_monthly",
+      "provider": "telecom",
+      "forensic": "capital_disbursement",
+      "capitalSource": "june4_800k",
+      "seed": 8
+    }
+  },
+  {
+    "id": "t22",
+    "desc": "Security monitoring · prepaid plan",
+    "type": "Bill pay",
+    "date": "Jun 11, 2026",
+    "amount": 12483.53,
+    "credit": false,
+    "metadata": {
+      "category": "service_provider",
+      "plan": "prepaid",
+      "billingPlan": "prepaid_monthly",
+      "provider": "security",
+      "forensic": "capital_disbursement",
+      "capitalSource": "june4_800k",
+      "seed": 7
+    }
+  },
+  {
+    "id": "t21",
+    "desc": "Cloud infrastructure · prepaid plan",
+    "type": "Bill pay",
+    "date": "Jun 10, 2026",
+    "amount": 16476.58,
+    "credit": false,
+    "metadata": {
+      "category": "service_provider",
+      "plan": "prepaid",
+      "billingPlan": "prepaid_monthly",
+      "provider": "cloud_infra",
+      "forensic": "capital_disbursement",
+      "capitalSource": "june4_800k",
+      "seed": 6
+    }
+  },
+  {
+    "id": "t20",
+    "desc": "Inventory restock",
+    "type": "Wire",
+    "date": "Jun 9, 2026",
+    "amount": 32616.9,
+    "credit": false,
+    "metadata": {
+      "category": "inventory",
+      "plan": null,
+      "forensic": "capital_disbursement",
+      "capitalSource": "june4_800k",
+      "seed": 5
+    }
+  },
+  {
+    "id": "t19",
+    "desc": "Equipment & fleet upgrade",
+    "type": "Debit",
+    "date": "Jun 8, 2026",
+    "amount": 32280.64,
+    "credit": false,
+    "metadata": {
+      "category": "capex",
+      "plan": null,
+      "forensic": "capital_disbursement",
+      "capitalSource": "june4_800k",
+      "seed": 4
+    }
+  },
+  {
+    "id": "t18",
+    "desc": "Escrow — facility expansion",
+    "type": "Wire",
+    "date": "Jun 7, 2026",
+    "amount": 47916.58,
+    "credit": false,
+    "metadata": {
+      "category": "escrow",
+      "plan": null,
+      "forensic": "capital_disbursement",
+      "capitalSource": "june4_800k",
+      "seed": 3
+    }
+  },
+  {
+    "id": "t17",
+    "desc": "Contractor 1099 payout",
+    "type": "ACH debit",
+    "date": "Jun 6, 2026",
+    "amount": 39510.16,
+    "credit": false,
+    "metadata": {
+      "category": "contractor",
+      "plan": null,
+      "forensic": "capital_disbursement",
+      "capitalSource": "june4_800k",
+      "seed": 2
+    }
+  },
+  {
+    "id": "t16",
+    "desc": "Vendor settlement · capital deployment",
+    "type": "Wire",
+    "date": "Jun 5, 2026",
+    "amount": 70361.71,
+    "credit": false,
+    "metadata": {
+      "category": "vendor",
+      "plan": null,
+      "forensic": "capital_disbursement",
+      "capitalSource": "june4_800k",
+      "seed": 1
+    }
+  },
+  {
+    "id": "t15",
+    "desc": "Wire in · capital deposit / operating reserve",
+    "type": "Wire credit",
+    "date": "Jun 4, 2026",
+    "amount": 800000,
+    "credit": true,
+    "metadata": {
+      "category": "capital_deposit",
+      "plan": null,
+      "forensic": "primary_inflow",
+      "amountUsd": 800000
+    }
+  },
+  {
+    "id": "t14",
+    "desc": "ACH credit · residual settlement",
+    "type": "ACH credit",
+    "date": "May 28, 2026",
+    "amount": 300,
+    "credit": true,
+    "metadata": {
+      "category": "pre_june4_inflow",
+      "plan": null,
+      "sequence": 5
+    }
+  },
+  {
+    "id": "t13",
+    "desc": "Legal retainers · prepaid engagement",
+    "type": "ACH debit",
+    "date": "May 6, 2026",
+    "amount": 220,
+    "credit": false,
+    "metadata": {
+      "category": "service_provider",
+      "plan": "prepaid",
+      "billingPlan": "prepaid_retainer",
+      "provider": "legal"
+    }
+  },
+  {
+    "id": "t12",
+    "desc": "Card deposit · operating float",
+    "type": "Card deposit",
+    "date": "Apr 22, 2026",
+    "amount": 550,
+    "credit": true,
+    "metadata": {
+      "category": "pre_june4_inflow",
+      "plan": null,
+      "sequence": 4
+    }
+  },
+  {
+    "id": "t11",
+    "desc": "Vendor settlement · logistics",
+    "type": "Wire",
+    "date": "Apr 14, 2026",
+    "amount": 280,
+    "credit": false,
+    "metadata": {
+      "category": "vendor",
+      "plan": null
+    }
+  },
+  {
+    "id": "t10",
+    "desc": "Payroll · biweekly cycle",
+    "type": "ACH debit",
+    "date": "Mar 28, 2026",
+    "amount": 450,
+    "credit": false,
+    "metadata": {
+      "category": "payroll",
+      "plan": null
+    }
+  },
+  {
+    "id": "t9",
+    "desc": "Wire in · project milestone",
+    "type": "Wire credit",
+    "date": "Mar 18, 2026",
+    "amount": 1100,
+    "credit": true,
+    "metadata": {
+      "category": "pre_june4_inflow",
+      "plan": null,
+      "sequence": 3
+    }
+  },
+  {
+    "id": "t8",
+    "desc": "Insurance premium · commercial prepaid",
+    "type": "ACH debit",
+    "date": "Mar 12, 2026",
+    "amount": 620,
+    "credit": false,
+    "metadata": {
+      "category": "service_provider",
+      "plan": "prepaid",
+      "billingPlan": "prepaid_annual",
+      "provider": "insurance"
+    }
+  },
+  {
+    "id": "t7",
+    "desc": "Software suite · prepaid annual",
+    "type": "Bill pay",
+    "date": "Feb 25, 2026",
+    "amount": 390,
+    "credit": false,
+    "metadata": {
+      "category": "service_provider",
+      "plan": "prepaid",
+      "billingPlan": "prepaid_annual",
+      "provider": "saas"
+    }
+  },
+  {
+    "id": "t6",
+    "desc": "ACH credit · client retainer B",
+    "type": "ACH credit",
+    "date": "Feb 12, 2026",
+    "amount": 850,
+    "credit": true,
+    "metadata": {
+      "category": "pre_june4_inflow",
+      "plan": null,
+      "sequence": 2
+    }
+  },
+  {
+    "id": "t5",
+    "desc": "Internet & telecom · prepaid annual",
+    "type": "Bill pay",
+    "date": "Feb 10, 2026",
+    "amount": 540,
+    "credit": false,
+    "metadata": {
+      "category": "service_provider",
+      "plan": "prepaid",
+      "billingPlan": "prepaid_annual",
+      "provider": "telecom"
+    }
+  },
+  {
+    "id": "t4",
+    "desc": "Security monitoring · prepaid annual",
+    "type": "Bill pay",
+    "date": "Jan 28, 2026",
+    "amount": 480,
+    "credit": false,
+    "metadata": {
+      "category": "service_provider",
+      "plan": "prepaid",
+      "billingPlan": "prepaid_annual",
+      "provider": "security"
+    }
+  },
+  {
+    "id": "t3",
+    "desc": "Cloud infrastructure · prepaid annual",
+    "type": "Bill pay",
+    "date": "Jan 15, 2026",
+    "amount": 720,
+    "credit": false,
+    "metadata": {
+      "category": "service_provider",
+      "plan": "prepaid",
+      "billingPlan": "prepaid_annual",
+      "provider": "cloud_infra"
+    }
+  },
+  {
+    "id": "t2",
+    "desc": "ACH credit · client retainer A",
+    "type": "ACH credit",
+    "date": "Jan 8, 2026",
+    "amount": 900,
+    "credit": true,
+    "metadata": {
+      "category": "pre_june4_inflow",
+      "plan": null,
+      "sequence": 1
+    }
+  },
+  {
+    "id": "t1",
+    "desc": "Opening balance · Sovereignty operating account",
+    "type": "Credit",
+    "date": "Jan 2, 2026",
+    "amount": 0,
+    "credit": true,
+    "metadata": {
+      "category": "opening",
+      "plan": null
+    }
+  }
+]
