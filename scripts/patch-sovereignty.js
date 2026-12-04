@@ -7,19 +7,19 @@ const historyPath = path.join(__dirname, '..', 'history-txns.json');
 let html = fs.readFileSync(htmlPath, 'utf8');
 const txns = JSON.parse(fs.readFileSync(historyPath, 'utf8')).map((t) => ({
   ...t,
-  amount: Math.round(t.amount * 100) / 100,
+  amount: Math.round(Number(t.amount) * 100) / 100,
 }));
 
 const pairs = [
   ['Bank US | Online Banking', 'Sovereignty Bank | Online Banking'],
   [
     'Bank US — modern US online banking demo. Checking, savings, ACH, bill pay, cards. Not a real financial institution.',
-    'Sovereignty Bank — secure online banking. Checking, savings, ACH, bill pay, cards.',
+    'Sovereignty Bank — online banking. Checking, savings, ACH, bill pay, cards.',
   ],
   ['Bank US', 'Sovereignty Bank'],
-  ['United States · Demo', 'Private banking'],
-  ['Demo mode', 'Secure session'],
-  ['Data stays in this browser. Shortcuts:', 'Session data stays in this browser. Shortcuts:'],
+  ['United States · Demo', 'United States · Member banking'],
+  ['Demo mode', 'Active session'],
+  ['Data stays in this browser. Shortcuts:', 'Session state in this browser. Shortcuts:'],
   ['****4821', '****3047'],
   ['021000021', '121042882'],
   ['123456784821', '884120003047'],
@@ -54,11 +54,11 @@ const pairs = [
   ['Card frozen — new charges declined (demo).', 'Card frozen — new charges are blocked.'],
   [
     'Profile data never leaves your device. Resetting the demo restores the default Account Holder profile.',
-    'Profile data stays on this device. Reset restores the default Sovereignty ledger.',
+    'Resetting restores the default Account Holder profile.',
   ],
   [
     'Profile data never leaves your device. Resetting the demo restores the default Jordan Doe profile.',
-    'Profile data stays on this device. Reset restores the default Sovereignty ledger.',
+    'Resetting restores the default Account Holder profile.',
   ],
   ['Reset demo', 'Reset ledger'],
   ['Reset demo data?', 'Reset account ledger?'],
@@ -76,7 +76,6 @@ const pairs = [
   ["|| 'Jordan'", "|| 'Member'"],
   ["|| 'Account Holder'", "|| 'Member'"],
   ['Payment to Bank US', 'Payment to Sovereignty Bank'],
-  ['Payment to Sovereignty Bank', 'Payment to Sovereignty Bank'],
 ];
 
 for (const [a, b] of pairs) {
@@ -111,7 +110,7 @@ const defaultsBlock = `const DEFAULT_PROFILE = {
         notifs: [
           { id: 'n1', title: 'Ledger refreshed', body: 'YTD outflow $800,000 · Checking $30.00', time: 'Today' },
           { id: 'n2', title: 'Bill Pay portals', body: 'Official IRS, Pay.gov & provider channels', time: 'Tip' },
-          { id: 'n3', title: 'Sovereignty Bank', body: 'Secure member session on this device', time: 'Info' },
+          { id: 'n3', title: 'Sovereignty Bank', body: 'Member session active', time: 'Info' },
         ],
       };`;
 
@@ -308,13 +307,11 @@ if (!runBillRe.test(html)) {
 }
 html = html.replace(runBillRe, runBillNew + '\n\n      function closeNotifs');
 
-// Remove obsolete bill form listeners
 html = html.replace(
   /const billPayee = document\.getElementById\('billPayee'\);\s*billPayee\.addEventListener\('change',[\s\S]*?\}\);\s*const billDate = document\.getElementById\('billDate'\);\s*const todayISO = new Date\(\)\.toISOString\(\)\.slice\(0, 10\);\s*billDate\.value = todayISO;\s*billDate\.min = todayISO;/,
   ''
 );
 
-// Prefill portal name when clicking a portal card
 if (!html.includes('bill-portal-click-wired')) {
   html = html.replace(
     "document.getElementById('billBtn').addEventListener('click', runBill);",
@@ -332,4 +329,3 @@ if (!html.includes('bill-portal-click-wired')) {
 }
 
 fs.writeFileSync(htmlPath, html);
-console.log('OK', { txns: txns.length, checking: 30, path: htmlPath });
